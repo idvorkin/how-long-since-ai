@@ -12,6 +12,10 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'mask-icon.svg'],
+      workbox: {
+        // The default, plus events.json so the installed app works offline
+        globPatterns: ['**/*.{js,css,html,json}'],
+      },
       manifest: {
         name: 'How Long Since AI?',
         short_name: 'AI Timeline',
