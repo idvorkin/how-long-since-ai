@@ -14,8 +14,9 @@ each build by `npm run validate`. Each entry needs an `id`, `name`, `date`
 `vendor` is the company; `brand` is the product family. They differ on purpose:
 a lab's chip is labelled by its brand when every release in view shares one
 ("Kimi" rather than "Moonshot AI", "GLM" rather than "Zhipu AI"), and falls back
-to the company name when it ships more than one family — Google ships both
-Gemini and Nano Banana.
+to the company name when more than one family is in view — Google ships both
+Gemini and Nano Banana. A lab with a single release in view gets that release's
+name instead ("Claude Code" when only Programming is showing).
 
 `tier` decides what shows by default: `flagship` for a new generation, family,
 or genuine first — the kind of release someone who doesn't follow AI would still
