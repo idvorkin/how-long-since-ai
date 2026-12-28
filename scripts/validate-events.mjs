@@ -75,7 +75,8 @@ events.forEach((event, i) => {
       at(`date "${event.date}" is not YYYY-MM-DD`);
     } else {
       const parsedDate = new Date(`${event.date}T00:00:00Z`);
-      if (Number.isNaN(parsedDate.getTime())) {
+      // Node rolls 2026-02-30 over to March 2 rather than rejecting it
+      if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== event.date) {
         at(`date "${event.date}" is not a real calendar date`);
       } else if (parsedDate > tomorrow) {
         // "How long since" only makes sense for the past — a future date

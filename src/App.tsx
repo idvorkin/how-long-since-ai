@@ -130,6 +130,7 @@ function EventRow({ event, color }: { event: AIEvent; color: string }) {
 
 function App() {
   const [events, setEvents] = useState<AIEvent[]>([]);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [enabled, setEnabled] = useState<Record<Category, boolean>>(getInitialEnabled);
   const [expanded, setExpanded] = useState<Record<Category, boolean>>(getInitialExpanded);
   // null = "no vendor filter applied" (show all). An empty array is a
@@ -141,8 +142,15 @@ function App() {
 
   useEffect(() => {
     fetch('/events.json')
-      .then((res) => res.json())
-      .then((data) => setEvents(data.events));
+      .then((res) => {
+        if (!res.ok) throw new Error(`events.json: HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => setEvents(data.events))
+      .catch((err) => {
+        console.error(err);
+        setLoadFailed(true);
+      });
   }, []);
 
   useEffect(() => {
@@ -221,7 +229,7 @@ function App() {
       const base = prev === null ? allVendors : prev;
       const next = base.includes(v) ? base.filter((x) => x !== v) : [...base, v];
       // back to "everything selected" collapses to null so the URL stays clean
-      return next.length === allVendors.length ? null : next;
+      return allVendors.every((x) => next.includes(x)) ? null : next;
     });
 
   const grouped = useMemo(() => {
@@ -295,6 +303,12 @@ function App() {
             </button>
           ))}
         </div>
+      )}
+
+      {loadFailed && (
+        <p className="empty-note" role="alert">
+          Couldn't load the releases. Check your connection and reload.
+        </p>
       )}
 
       {nothingShowing && (
